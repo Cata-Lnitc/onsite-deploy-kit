@@ -1,0 +1,11 @@
+{
+  "from": "1.0.0",
+  "fromRevision": 1,
+  "previousCompatible": true,
+  "change": {
+    "revision": 2,
+    "table": "tickets",
+    "column": "priority",
+    "type": "VARCHAR(64)"
+  }
+}

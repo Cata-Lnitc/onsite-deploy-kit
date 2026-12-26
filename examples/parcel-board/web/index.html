@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>样件流转台 · Parcel Desk</title>
+  <link rel="icon" href="/box.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/box.svg" width="38" height="38" alt=""> Parcel Desk</a>
+    <span id="connection">连接中</span>
+  </header>
+  <main>
+    <div class="heading">
+      <div><p class="eyebrow">SAMPLE LOG <span> / </span> 01</p><h1>样件流转台</h1></div>
+      <button type="button" id="add"><span aria-hidden="true">＋</span> 登记样件</button>
+    </div>
+    <section aria-label="按状态筛选" id="totals">
+      <button type="button" data-filter="-1" aria-pressed="true">全部样件<b>—</b></button>
+      <button type="button" data-filter="0" aria-pressed="false">待寄出<b>—</b></button>
+      <button type="button" data-filter="1" aria-pressed="false">运输中<b>—</b></button>
+      <button type="button" data-filter="2" aria-pressed="false">已签收<b>—</b></button>
+    </section>
+    <section id="board" aria-label="最近二百件样件">
+      <div class="toolbar">
+        <h2>流转记录 <span id="count"></span></h2>
+        <label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="query" placeholder="搜索名称或编号" aria-label="搜索名称或编号"></label>
+      </div>
+      <div id="rows"></div>
+      <p id="empty" hidden>没找到符合条件的样件。试试其他筛选条件。</p>
+    </section>
+    <p role="status" id="notice"></p>
+  </main>
+  <footer><span>Onsite Deploy Kit · SQLite</span><span>演示数据 · 最近 200 件</span></footer>
+  <dialog id="editor" aria-labelledby="formTitle">
+    <form>
+      <h2 id="formTitle">登记样件</h2>
+      <label for="name">样件名称</label>
+      <input id="name" required maxlength="60" placeholder="例如 雾白色卡" autocomplete="off">
+      <div><button type="button" id="cancel">取消</button><button type="submit">确认登记</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

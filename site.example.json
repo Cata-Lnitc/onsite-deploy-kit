@@ -1,0 +1,6 @@
+{
+  "siteId": "field-desk-demo",
+  "backupMinutes": 1440,
+  "httpPort": 18427,
+  "mysqlPort": 33427
+}

@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #172f29; background: #f5f6f1; font: 16px/1.55 "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { width: min(740px, 92vw); margin: 0 auto; padding-bottom: 48px; }
+header, .summary, form, li, label { display: flex; align-items: center; }
+header, .summary, li { justify-content: space-between; gap: 12px; }
+header { padding: 30px 0 20px; border-bottom: 1px solid #cad5cc; }
+strong { font-size: 22px; letter-spacing: -.5px; }
+header span, small, p, footer { color: #51675c; font-size: 14px; }
+.summary { margin: 36px 0 24px; }
+h1 { font-size: clamp(30px, 5vw, 40px); letter-spacing: -.03em; margin: 0; }
+p { margin: 4px 0 0; }
+form { gap: 8px; }
+input, button { font: inherit; }
+form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #b8cbc0; border-radius: 8px; }
+button { border: 0; color: white; background: #14664d; padding: 12px 18px; border-radius: 8px; cursor: pointer; }
+button:hover { background: #0d523d; }
+button:disabled { opacity: .58; cursor: default; }
+.refresh { background: transparent; color: #14664d; border: 1px solid #bdd0c5; font-size: 14px; padding: 8px 12px; }
+.refresh:hover { background: #e1eee6; }
+ul { background: white; list-style: none; border: 1px solid #d3ded6; border-radius: 12px; margin: 20px 0; padding: 0 18px; }
+li { padding: 18px 0; }
+li + li { border-top: 1px solid #e5ebe6; }
+label { gap: 12px; cursor: pointer; overflow-wrap: anywhere; }
+[type=checkbox] { width: 20px; height: 20px; flex: none; accent-color: #14664d; }
+.done { text-decoration: line-through; color: #63766d; }
+[role=alert] { color: #a13727; }
+.priority { padding: 2px 8px; border-radius: 6px; background: #e5f1e9; color: #125338; white-space: nowrap; }
+button:focus-visible, input:focus-visible { outline: 3px solid #3c8373; outline-offset: 3px; }
+@media (max-width: 480px) {
+  header { padding-top: 18px; }
+  .summary { margin: 24px 0 18px; }
+  label { flex-wrap: wrap; gap: 8px; }
+  label span { flex: 1 1 60%; }
+  button { padding-inline: 12px; }
+  ul { padding: 0 12px; }
+}

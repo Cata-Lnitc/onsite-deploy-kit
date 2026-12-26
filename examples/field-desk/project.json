@@ -1,0 +1,9 @@
+{
+  "id": "field-desk",
+  "version": "1.0.0",
+  "healthPath": "/health/ready",
+  "minLogicalCpu": 2,
+  "minAvailableGiB": 0.75,
+  "minFreeGiB": 1,
+  "minBuild": 17763
+}
