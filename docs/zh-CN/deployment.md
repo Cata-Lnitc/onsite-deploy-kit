@@ -1,10 +1,12 @@
 [中文首页](../../README.zh-CN.md) · [English](../en/deployment.md) · [备份与恢复](recovery.md) · [安全边界](../../SECURITY.md)
 
-# 安装与制包 · 2.0.0
+# 安装与制包 · 3.0.0
+
+组合项目请先看[Windows 组合部署](suite.md)。下文介绍经典项目和公共包的验签流程。`Console.cmd` 会按介质选择项目，安装与恢复前请核对实例名。
 
 ## 先选介质
 
-公开 Windows x64 工具包含 Node 24、SQLite、三个 .NET Framework 助手和虚构示例。Java 运行栈需在受信构建机独立制包。不要把使用过的程序目录、现场配置、报告、密钥或备份上传到公共仓库。
+公开 Windows x64 工具包含 Node 24、SQLite、四个 .NET Framework 助手和虚构示例。Java 运行栈需在受信构建机独立制包。不要把使用过的程序目录、现场配置、报告、密钥或备份上传到公共仓库。
 
 Windows 使用本机可写的 NTFS 固定盘、.NET Framework 4.x、本机 WMI 及所需的 x64 原生运行库。建议使用 `D:\Apps\Desk` 这类简短的专用路径。避开共享盘、映射盘、同步目录、链接及系统保护目录。用普通账号部署，保留账号及权限。详见[第三方清单](../../THIRD_PARTY.md)。
 
@@ -18,12 +20,12 @@ Windows 示例的初筛下限为构建号 17763。实际兼容性、并发负载
 
 ## 验签与解压
 
-取得 ZIP、`.zip.sha256` 和 `.zip.sha256.sig`。用独立可信渠道核对签名公钥。v2.0.0 使用 Ed25519，公钥 DER SPKI 的 SHA-256 指纹为 `5c8bf3ff002e299729b21baaeaf099f6e55082d02edca42041401634070fc0be`。
+取得 ZIP、`.zip.sha256` 和 `.zip.sha256.sig`。用独立可信渠道核对签名公钥。v3.0.0 使用 Ed25519，公钥 DER SPKI 的 SHA-256 指纹为 `5c8bf3ff002e299729b21baaeaf099f6e55082d02edca42041401634070fc0be`。
 
 在已信任的源码目录使用可信 Node 运行以下命令。按实际位置调整 ZIP 路径，两个校验文件与压缩包同目录。目标机没有 Node 时，可以先在可信构建机验签，再把独立核定的摘要带到离线机，使用系统命令复核。
 
 ```powershell
-$zip = '.\onsite-deploy-kit-v2.0.0-windows-tools.zip'
+$zip = '.\onsite-deploy-kit-v3.0.0-windows-tools.zip'
 Get-FileHash -LiteralPath $zip -Algorithm SHA256
 node --no-addons .\tools\verify-release.mjs $zip .\keys\release.pub
 ```

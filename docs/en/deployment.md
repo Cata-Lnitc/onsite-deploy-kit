@@ -1,10 +1,12 @@
 [Home](../../README.md) · [简体中文](../zh-CN/deployment.md) · [Recovery](recovery.md) · [Security](../../SECURITY.md)
 
-# Operator and build guide · 2.0.0
+# Operator and build guide · 3.0.0
+
+See the [Windows suite guide](suite.md) for combined projects. This page covers classic projects and public package verification. `Console.cmd` detects the project profile. Check its identity before installation and recovery.
 
 ## Choose the package
 
-The public Windows x64 ZIP includes Node 24, SQLite, three .NET Framework helpers, the source and fictional examples. The Java profile needs a separate private build. Never place an existing application directory, real site configuration, report, key or backup in the public release.
+The public Windows x64 ZIP includes Node 24, SQLite, four .NET Framework helpers, the source and fictional examples. The Java profile needs a separate private build. Never place an existing application directory, real site configuration, report, key or backup in the public release.
 
 Use a private, writable NTFS fixed drive on Windows x64 with .NET Framework 4.x, local WMI and any required native x64 libraries. Prefer a short folder such as `D:\Apps\Desk`. Avoid network drives, synced directories, links and shared folders. Use a standard user and preserve that account. Review the [component inventory](../../THIRD_PARTY.md).
 
@@ -18,12 +20,12 @@ Windows screening uses build 17763 as an initial floor. Check actual runtime com
 
 ## Verify before execution
 
-Obtain the ZIP, `.zip.sha256` and `.zip.sha256.sig`. Validate the publisher key through an independent trusted channel. The v2.0.0 Ed25519 public-key SHA-256 over DER SPKI is `5c8bf3ff002e299729b21baaeaf099f6e55082d02edca42041401634070fc0be`.
+Obtain the ZIP, `.zip.sha256` and `.zip.sha256.sig`. Validate the publisher key through an independent trusted channel. The v3.0.0 Ed25519 public-key SHA-256 over DER SPKI is `5c8bf3ff002e299729b21baaeaf099f6e55082d02edca42041401634070fc0be`.
 
 Use a previously trusted checkout and Node installation, with the archive and its sidecars in the current directory. Adjust paths as needed. A machine without Node can use the native hash comparison against a separately authenticated digest after the signing workstation verifies the signature.
 
 ```powershell
-$zip = '.\onsite-deploy-kit-v2.0.0-windows-tools.zip'
+$zip = '.\onsite-deploy-kit-v3.0.0-windows-tools.zip'
 Get-FileHash -LiteralPath $zip -Algorithm SHA256
 node --no-addons .\tools\verify-release.mjs $zip .\keys\release.pub
 ```

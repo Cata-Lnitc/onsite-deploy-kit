@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Onsite · 部署工作台</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/console.css">
+<script src="/console.js" defer></script>
+</head>
+<body>
+<div id="shell">
+<aside>
+  <div class="brand"><img alt="" src="/mark.svg" width="40" height="40"><div>Onsite<small>Deploy Kit</small></div></div>
+  <nav id="nav" aria-label="Workspace"></nav>
+  <div class="outside">
+    <div id="local"></div>
+    <button class="link" id="quit"></button>
+  </div>
+</aside>
+<div id="workspace">
+  <header>
+    <div id="crumb"></div>
+    <div class="tools"><button class="icon" id="refresh"></button><button class="language" id="lang">EN</button></div>
+  </header>
+  <main id="panel" aria-live="polite"><div class="loading">正在读取本机状态 · Reading local state…</div></main>
+</div>
+</div>
+<dialog id="ask"><form method="dialog">
+  <div class="dialogHeading"><div id="askIcon"></div><button class="icon" value="cancel" id="dismiss" aria-label="Close"></button></div>
+  <h2 id="askTitle"></h2><p id="askBody"></p>
+  <pre id="askDetails"></pre>
+  <label id="typeLabel" hidden><span></span><input id="typed" autocomplete="off" spellcheck="false"></label>
+  <div class="buttons"><button value="cancel" id="cancel"></button><button class="primary" id="go" value="ok"></button></div>
+</form></dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

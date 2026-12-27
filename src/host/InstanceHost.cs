@@ -81,7 +81,7 @@ internal static class InstanceHost
         Directory.CreateDirectory(Home, acl);
     }
 
-    private static int Run(string token, string plan)
+    private static int Run(string token, string plan, bool suite)
     {
         if (!Regex.IsMatch(token, "^[a-f0-9]{32}$") || !Regex.IsMatch(plan, "^[a-f0-9]{64}$")) return 4;
         PrepareHome();
@@ -96,7 +96,7 @@ internal static class InstanceHost
                 !AssignProcessToJobObject(job, Process.GetCurrentProcess().Handle)) return 5;
             var info = new ProcessStartInfo {
                 FileName = Path.Combine(Root, "runtime", "node.exe"),
-                Arguments = @"--no-addons src\deploy\worker.ts " + token + " " + plan,
+                Arguments = (suite ? @"--no-addons src\suite\supervisor.ts " : @"--no-addons src\deploy\worker.ts ") + token + " " + plan,
                 WorkingDirectory = Root, UseShellExecute = false, CreateNoWindow = true
             };
             using (var worker = Process.Start(info)) {
@@ -125,7 +125,7 @@ internal static class InstanceHost
             }
             if (args.Length == 3 && args[0] == "owns")
                 return OwnsLoopback(int.Parse(args[1]), int.Parse(args[2])) ? 0 : 2;
-            if (args.Length == 3 && args[0] == "run") return Run(args[1], args[2]);
+            if (args.Length == 3 && (args[0] == "run" || args[0] == "suite")) return Run(args[1], args[2], args[0] == "suite");
             return 4;
         } catch (Exception) { return 1; }
     }

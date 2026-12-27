@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Workshop · 校样</title>
+<style>
+body{background:#edf3f0;color:#173e33;font:16px/1.55 system-ui;margin:10vh auto;padding:24px;max-width:560px}
+h1{font-weight:550;font-size:38px}img{display:block;width:min(90%,360px);border:1px dashed #999;margin:32px 0}
+button{background:#175f46;color:white;font:inherit;padding:10px 18px;border:0;border-radius:9px;cursor:pointer}
+</style></head><body>
+<b>WORKSHOP &nbsp; / &nbsp; 02</b><h1>标签校样 · Proof</h1>
+<p>仅生成模拟任务，不调用打印机。<br>Simulation only. No printer access.</p>
+<img src="/sample.svg" alt="LAB-01"><button id="proof">提交校样 · Queue proof</button>
+<p id="status" aria-live="polite"></p>
+<script>
+document.getElementById('proof').onclick = async () => {
+  const status = document.getElementById('status');
+  try {
+    const response = await fetch('/proof',{method:'POST',headers:{'X-Workshop-Action':'proof'}});
+    const result = await response.json();
+    if (!response.ok) throw Error();
+    status.textContent = result.id + ' · ' + result.state;
+  } catch { status.textContent = '队列不可用 · Queue unavailable'; }
+};
+</script></body></html>

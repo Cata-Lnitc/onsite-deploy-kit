@@ -12,6 +12,7 @@ set "NODE_DEBUG="
 set "NODE_USE_ENV_PROXY="
 set "NODE_TLS_REJECT_UNAUTHORIZED="
 set "COMMAND="
+if /i "%~1"=="Console" set "COMMAND=console"
 if /i "%~1"=="Verify" set "COMMAND=verify"
 if /i "%~1"=="Inspect" set "COMMAND=inspect"
 if /i "%~1"=="Plan" set "COMMAND=plan"
@@ -36,6 +37,9 @@ if /i "%~1"=="Node-Points" set "COMMAND=node-app points"
 if /i "%~1"=="Node-RestoreCheck" set "COMMAND=node-app restore-check"
 if /i "%~1"=="Node-Restore" set "COMMAND=node-app restore"
 if not defined COMMAND exit /b 1
+if exist "%~dp0..\runtime\stack\suite.json" (
+  for %%V in (plan deploy start stop status backup restore-check points restore upgrade rollback resume) do if "%COMMAND%"=="%%V" set "COMMAND=suite %%V"
+)
 if not exist "%~dp0..\runtime\node.exe" (
     echo Portable Node.js runtime missing. Extract the entire Windows package first.
     echo Use the source build instructions when working from Git.

@@ -26,8 +26,16 @@ async function main(args: string[]) {
     console.log('Verified files / 文件校验通过 ' + result.count + (result.signed ? ' · signed inventory' : ' · integrity only'));
     return 0;
   }
-  const operation = args[0] === 'node-app' ? args[1] : args[0];
+  const operation = args[0] === 'node-app' || args[0] === 'suite' ? args[1] : args[0];
   if (operation && !['stop', 'status', 'diagnostics', 'points'].includes(operation)) verifyMedia(root, 'launch');
+  if (args[0] === 'console') {
+    const { consoleCommand } = await import('./console/server.ts');
+    return consoleCommand(args.slice(1));
+  }
+  if (args[0] === 'suite') {
+    const { suiteCommand } = await import('./suite/commands.ts');
+    return suiteCommand(args.slice(1));
+  }
   if (args.length === 1 && args[0] === 'diagnostics') return diagnostics('java');
   if (args.length === 2 && args[0] === 'node-app' && args[1] === 'diagnostics') return diagnostics('node');
   if (args[0] === 'node-app') {

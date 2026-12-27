@@ -24,7 +24,7 @@ export function verifyMedia(root: string, mode: 'strict' | 'listed' | 'launch' =
     if (expected.has(relative)) throw new Error('Duplicate file in release manifest');
     expected.add(relative);
     // Runtime stack and pending Java updates have separate, complete checks at the point of use.
-    if (mode === 'launch' && /^(?:runtime\/stack\/|updates\/next\/)/.test(relative)) continue;
+    if (mode === 'launch' && /^(?:runtime\/stack\/|updates\/(?:next|suite)\/)/.test(relative)) continue;
     const file = join(root, relative);
     if (!checked.has(dirname(file))) {
       directory(dirname(file));
@@ -37,7 +37,7 @@ export function verifyMedia(root: string, mode: 'strict' | 'listed' | 'launch' =
     count++;
   }
   if (mode === 'strict') {
-    const all = files(root, 2 * 1024 ** 3, 12000);
+    const all = files(root, 8 * 1024 ** 3, 48000);
     if (all.length !== expected.size || all.some(file => !expected.has(file))) throw new Error('Unexpected files in clean extraction');
   }
   return { count, signed };

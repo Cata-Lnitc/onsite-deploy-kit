@@ -1,0 +1,10 @@
+{
+  "siteId": "workshop-lab",
+  "javaPort": 23491,
+  "mysqlPort": 43491,
+  "pythonPort": 23492,
+  "printPort": 23493,
+  "backupMinutes": 1440,
+  "javaName": "orders.example.test",
+  "pythonName": "labels.example.test"
+}

@@ -2,6 +2,14 @@
 
 # Implementation and qualification
 
+## 3.0.0 suite exercises
+
+- Windows x64 local simulations covered combined, Java-only and Python-only deployments. Flyway migrated V1 to V2. Rollback retained five tickets and three labels. An earlier restore returned four tickets and two labels. A failed Python candidate left the committed application and data pointer unchanged.
+- The larger exercise used 4,104 managed files, two SQLite databases, a 201 MiB synthetic repeated-content file and a 40,325,999-byte logical SQL stream. Repeated bytes exercise block reuse. Savings on real data will vary. A running Python-only instance created a verified point after a real 15-minute interval.
+- Local exercises covered loopback HTTPS, rejected unauthenticated probes, synthetic OCR, print deduplication, process restart and the browser console. No service registration, DNS or firewall change, or physical printing. Separate qualification is needed for native mobile clients, production applications and loads, independent hardware, OS dependency installation and power loss.
+
+See the [suite guide](suite.md). Classic qualification history follows.
+
 ## Evidence and limits in v2.0.0
 
 | Area | Observed | Still to qualify |

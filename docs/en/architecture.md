@@ -2,6 +2,12 @@
 
 # Architecture and delivery contract
 
+## 3.0.0 suite architecture
+
+Use the [suite operator guide](suite.md) for Windows projects. The signed stack binds the policy and application public key. Station settings are local. A Windows job owns private MySQL, a controlled migration runner, Java or Python applications and the loopback print queue. The console invokes the same CLI. Candidate checks precede pointer publication. Keep original media, application data, physical job receipts and receiver credentials separately.
+
+The remaining sections preserve the classic modes and earlier design notes.
+
 ## Implemented in 2.0.0
 
 [Operator guide](deployment.md) · [Recovery commands](recovery.md)

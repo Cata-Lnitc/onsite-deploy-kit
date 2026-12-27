@@ -20,7 +20,7 @@ const secret = join(transfer, 'receiver.dpapi');
 const publicFile = join(transfer, 'receiver.pub');
 const inbound = join(root, 'recovery');
 export const transferCommands = ['receiver-init', 'export-point', 'import-point'];
-const options = { oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING };
+export const options = { oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING };
 const label = (key: string, id: string) => 'transfer-v1:' + key + ':' + id;
 
 function folder(path: string) {
@@ -33,7 +33,7 @@ function write(file: string, data: Buffer | string) {
   writeFileSync(file, data, { flag: 'wx', mode: 0o600, flush: true });
 }
 
-function loadRecipient() {
+export function loadRecipient() {
   const raw = unwrap(bounded(secret, 8192).toString('utf8'));
   try {
     const der = Buffer.from(JSON.parse(raw.toString('utf8')).key, 'base64');
@@ -42,7 +42,8 @@ function loadRecipient() {
   } finally { raw.fill(0); }
 }
 
-function enroll() {
+export function enroll() {
+  folder(transfer);
   if (!existsSync(secret)) {
     if (existsSync(publicFile)) throw new Error('Existing recipient lacks its private key. Preserve it for review');
     const pair = generateKeyPairSync('rsa', { modulusLength: 3072 });
@@ -58,7 +59,7 @@ function enroll() {
   const challenge = randomBytes(32);
   const proof = privateDecrypt({ ...options, key: receiver }, publicEncrypt({ ...options, key: pem }, challenge));
   if (!proof.equals(challenge)) throw new Error('Receiver proof failed');
-  console.log('Receiver public key / 接收端公钥  ' + publicFile + '\nSHA-256  ' + digest(stored));
+  return digest(stored);
 }
 
 function expected(file: string, checksum: string, max: number) {
@@ -67,14 +68,22 @@ function expected(file: string, checksum: string, max: number) {
   return bytes;
 }
 
+export function pinnedPublicKey(pin: string) {
+  directory(inbound);
+  const pem = expected(join(inbound, 'receiver.pub'), pin, 2048);
+  const key = createPublicKey(pem);
+  if (key.asymmetricKeyType !== 'rsa' || key.asymmetricKeyDetails?.modulusLength !== 3072 ||
+      !pem.equals(Buffer.from(key.export({ format: 'pem', type: 'spki' })))) throw new Error('Invalid recovery recipient');
+  return key;
+}
+
 export function transferPoint(operation: string, args: string[]) {
   if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Windows x64 Java profile required');
   const plan = getPlan();
   if (!installed(plan) || locked()) throw new Error('Deploy and stop the instance first / 请先部署并停机');
   if (operation === 'receiver-init') {
     if (args.length !== 1 || args[0] !== '--yes') throw new Error('Confirm creation with receiver-init --yes');
-    folder(transfer);
-    enroll();
+    console.log('Receiver public key / 接收端公钥  ' + publicFile + '\nSHA-256  ' + enroll());
     return 0;
   }
   const { values } = parseArgs({ args, strict: true, options: { point: { type: 'string' }, expect: { type: 'string' } } });
@@ -86,10 +95,7 @@ export function transferPoint(operation: string, args: string[]) {
   directory(inbound);
   const file = id + '.odkx';
   if (operation === 'export-point') {
-    const pem = expected(join(inbound, 'receiver.pub'), pin, 2048);
-    const key = createPublicKey(pem);
-    if (key.asymmetricKeyType !== 'rsa' || key.asymmetricKeyDetails?.modulusLength !== 3072 ||
-        !pem.equals(Buffer.from(key.export({ format: 'pem', type: 'spki' })))) throw new Error('Invalid recovery recipient');
+    const key = pinnedPublicKey(pin);
     const point = openPoint(plan, id);
     const encrypted = sealRecord(point, label(plan.key, id), bytes => publicEncrypt({ ...options, key }, bytes));
     folder(transfer);

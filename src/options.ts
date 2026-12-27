@@ -60,7 +60,21 @@ export function parseOptions(args: string[]): InspectionOptions {
   };
 }
 
-export const help = `Onsite Deploy Kit • Java / MySQL (Windows x64)
+export const help = `Onsite Deploy Kit • Windows x64
+  node src/cli.ts console [--no-open]      本机控制台 / local console
+  node src/cli.ts suite plan | deploy | start | status | stop | backup | points
+  node src/cli.ts suite restore-check --point ID
+  node src/cli.ts suite restore --point ID --yes
+  node src/cli.ts suite upgrade | rollback | resume [--yes]
+  node src/cli.ts suite seed-info | seed --expect HASH --yes
+  node src/cli.ts suite receiver-init --yes
+  node src/cli.ts suite export-point --point ID --expect RECEIVER_SHA256
+  node src/cli.ts suite import-point --point ID --expect PACKAGE_SHA256 --yes
+  node src/cli.ts suite network-plan [--format caddy|dns|hosts|rollback] [--bind IP] [--port PORT] [--previous IP]
+  node src/cli.ts suite service-plan | diagnostics
+  node src/cli.ts suite agent list | once | resolve --device ID [--job ID]
+
+Classic Java / MySQL (Windows x64)
 
   node src/cli.ts verify [--strict]  介质清单 / verify extracted files
   node src/cli.ts plan            预检 / preview local deployment

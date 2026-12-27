@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 · 2026-12-27
+
+- Add a loopback console for Windows with bilingual controls, target confirmation and filtered acceptance records.
+- Introduce signed private suites for Java, Python or both. Configure resource budgets, local ports, process ownership checks, authenticated health probes, graceful shutdown and bounded restart.
+- Stage existing logical exports and attachments, validate Flyway history and rehearse recovery in an isolated MySQL schema. Check stopped SQLite files and their sidecars.
+- Encrypt and reuse authenticated blocks, stream SQL and support receiver-bound transfer. Preserve writes across compatible application rollback.
+- Generate reviewable service and Caddy/DNS plans. Keep label receipts separate from application restores and ship a proof-only sample.
+- Retain classic Java and standalone Node workflows. Use a fresh directory. No automatic conversion of existing instances.
+
+The public archive contains tools and a fictional Node example. See the [private suite guide](docs/en/suite.md) for the build inputs, downtime and qualification boundaries.
+
 ## 2.0.0 · 2026-12-26
 
 - Added Windows x64 tools with a Node/SQLite example, offline packaging, signed file inventories and detached release verification.

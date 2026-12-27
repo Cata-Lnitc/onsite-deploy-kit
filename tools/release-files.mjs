@@ -13,25 +13,31 @@ export const nodeActions = ['Plan', 'Deploy', 'Start', 'Stop', 'Status', 'Points
 export const sourceFiles = [
   '.gitattributes', '.gitignore', '.github/ISSUE_TEMPLATE/bug_report.md', '.github/pull_request_template.md',
   'README.md', 'README.zh-CN.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'THIRD_PARTY.md',
-  'site.example.json', 'node.site.example.json', 'keys/release.pub', 'Inspect.cmd', 'Verify.cmd', 'tools/launch.cmd',
+  'site.example.json', 'node.site.example.json', 'keys/release.pub', 'Inspect.cmd', 'Verify.cmd', 'Console.cmd', 'tools/launch.cmd',
+  'suite.site.example.json', 'src/suite/SchemaTask.java', 'src/suite/ocr_check.py',
   ...javaActions.map(name => name + '.cmd'), ...nodeActions.map(name => 'Node-' + name + '.cmd'),
   'onsite.sh', 'Node-Deploy.command', 'package.json', 'package-lock.json', 'tsconfig.json',
   ...['assess', 'cli', 'model', 'options', 'output', 'report', 'diagnostics'].map(file => `src/${file}.ts`),
-  ...['InstanceHost', 'ServiceHost', 'WindowsInventory'].map(file => `src/host/${file}.cs`),
+  ...['InstanceHost', 'ServiceHost', 'PrintHost', 'WindowsInventory'].map(file => `src/host/${file}.cs`),
   ...['index', 'windows', 'service', 'unix'].map(file => `src/host/${file}.ts`),
   ...['envelope', 'files', 'signature', 'schedule', 'media'].map(file => `src/core/${file}.ts`),
   ...['actions', 'commands', 'contracts', 'database', 'integrity', 'maintenance', 'mysql-ops', 'points',
     'project', 'readiness', 'releases', 'session', 'transfer', 'worker'].map(file => `src/deploy/${file}.ts`),
   ...['commands', 'profile', 'server', 'storage', 'worker'].map(file => `src/portable/${file}.ts`),
+  ...['agent','assets','change','chunks','commands','components','config','control','gateway','mysql','preflight',
+    'printing','release','runtime','supervisor','transfer','vault'].map(file => `src/suite/${file}.ts`),
+  ...['model.ts','server.ts','index.html','console.css','console.js','mark.svg'].map(file => 'src/console/' + file),
+  ...['Workroom.java','libraries.json','suite.json','web/app.js','web/index.html','migrations/V1__tickets.sql','migrations/V2__notes.sql',
+    'python/app.py','python/index.html','python/render.mjs'].map(file => 'examples/workshop/' + file),
   ...['FieldDesk.java', 'change.json', 'project.json', 'schema.sql', 'web/app.js', 'web/index.html', 'web/style.css']
     .map(file => 'examples/field-desk/' + file),
   ...['app.mjs', 'project.json', 'web/app.js', 'web/index.html', 'web/style.css', 'web/box.svg']
     .map(file => 'examples/parcel-board/' + file),
   ...['build-windows', 'build-stack', 'build-update', 'package-windows', 'package-node', 'signing', 'verify-release',
-    'sign-archive', 'release-files'].map(file => 'tools/' + file + '.mjs'),
-  ...['assess', 'deploy', 'options', 'recovery', 'portable', 'operations'].map(file => 'test/' + file + '.test.ts'),
+    'sign-archive', 'release-files', 'build-suite','python-runtime','windows-runtime','prepare-workshop'].map(file => 'tools/' + file + '.mjs'),
+  ...['assess', 'deploy', 'options', 'recovery', 'portable', 'operations', 'suite','printing','console','chunks'].map(file => 'test/' + file + '.test.ts'),
   ...['en', 'zh-CN'].flatMap(lang =>
-    ['architecture', 'deployment', 'recovery', 'roadmap'].map(doc => `docs/${lang}/${doc}.md`))
+    ['architecture', 'deployment', 'recovery', 'roadmap', 'suite'].map(doc => `docs/${lang}/${doc}.md`))
 ].sort();
 
 export function sources(windows, java) {
@@ -81,12 +87,13 @@ export function writeBundle(inputs, suffix, info, signed, hashes = new Map()) {
   const artifacts = { name: metadata.name, version: metadata.version, platform: process.platform,
     architecture: process.arch, node: process.version, nodeBinarySha256: digestFile(join(folder, windows ? 'runtime/node.exe' : 'runtime/node')),
     ...info };
-  const entry = info.java ? 'Deploy.cmd' : windows ? 'Node-Deploy.cmd' : 'sh onsite.sh node-app deploy';
+  const entry = info.suite ? 'Console.cmd' : info.java ? 'Deploy.cmd' : windows ? 'Node-Deploy.cmd' : 'sh onsite.sh node-app deploy';
   const notice = [
     name, '', 'After verifying the archive and extracting to a private local folder, run ' + entry,
     '验签后完整解压至本机专用目录，首次部署使用 ' + entry,
-    info.java ? 'Private build. Keep offline. / 私有完整包，请勿公开。' :
+    info.java || info.suite || info.customNode ? 'Private build. Keep offline. / 私有完整包，请勿公开。' :
       'Includes Node and SQLite. Java stack excluded. / 包含 Node 和 SQLite，未附 Java 运行栈。',
+    ...(windows ? ['Console.cmd · 本机图形控制台 / Local console'] : []),
     'README.md · README.zh-CN.md', ''
   ].join('\n');
   for (const [relative, body] of [['COMPONENTS.json', JSON.stringify(artifacts, null, 2) + '\n'], ['START-HERE.txt', notice]]) {

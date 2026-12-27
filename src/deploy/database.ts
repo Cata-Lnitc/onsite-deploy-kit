@@ -1,3 +1,5 @@
+import { pipeline } from 'node:stream/promises';
+import type { Readable, Writable } from 'node:stream';
 import { randomBytes } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
@@ -22,7 +24,7 @@ export function running(child: ChildProcess) {
   return !!child.pid && child.exitCode === null && child.signalCode === null && !child.killed;
 }
 
-function startServer(directory: string, mode: 'init' | 'seed' | 'run', port: number): Database {
+function startServer(directory: string, mode: 'init' | 'seed' | 'run', port: number, tuning?: Plan['databaseTuning']): Database {
   const channel = 'ODK_' + randomBytes(16).toString('hex');
   const args = [
     // Avoid the Windows monitor re-parsing a Unicode command line and changing the server PID.
@@ -30,8 +32,8 @@ function startServer(directory: string, mode: 'init' | 'seed' | 'run', port: num
     '--basedir=' + mysql, '--datadir=' + join(directory, 'mysql'), '--tmpdir=' + home,
     '--lc-messages-dir=' + join(mysql, 'share'), '--secure-file-priv=NULL',
     '--mysqlx=OFF', '--skip-log-bin', '--skip-name-resolve', '--local-infile=OFF',
-    '--event-scheduler=OFF', '--performance-schema=OFF', '--max-connections=12',
-    '--innodb-buffer-pool-size=32M', '--innodb-redo-log-capacity=32M',
+    '--event-scheduler=OFF', '--performance-schema=OFF', '--max-connections=' + (tuning?.connections ?? 12),
+    '--innodb-buffer-pool-size=' + (tuning?.bufferMiB ?? 32) + 'M', '--innodb-redo-log-capacity=32M',
     '--innodb-log-buffer-size=4M', '--table-open-cache=128', '--key-buffer-size=2M',
     '--innodb-read-io-threads=2', '--innodb-write-io-threads=2'
   ];
@@ -54,7 +56,7 @@ function startServer(directory: string, mode: 'init' | 'seed' | 'run', port: num
 
 // Administration is always via this process's random shared-memory channel.
 // Never use a system client, the default host, a saved login path or the TCP port.
-export async function sql(db: Database, user: string, password: string | null, statement: string, schema?: string, dump = false) {
+function client(db: Database, user: string, password: string | null, schema: string | undefined, dump: boolean) {
   if (!/^(?:root|odk_setup|odk_tmp_[a-f0-9]{16})$/.test(user)) throw new Error('Invalid MySQL session identity');
   if (schema) databaseName(schema);
   if (dump && (!schema || !user.startsWith('odk_tmp_'))) throw new Error('Expected a scoped dump session');
@@ -80,18 +82,52 @@ export async function sql(db: Database, user: string, password: string | null, s
     if (schema) args.push('--database=' + schema);
   }
   if (password) writeFileSync(settings, '[client]\npassword=' + password + '\n', { flag: 'wx' });
+  return { args, settings, file: join(mysql, 'bin', dump ? 'mysqldump.exe' : 'mysql.exe') };
+}
+
+// Large backups travel between the restricted client and a bounded encrypted chunk stream.
+// Keep credentials off argv, ordinary logs and inherited process environments.
+export async function sqlStream(db: Database, user: string, password: string, schema: string,
+                                stream: { exportTo: Writable } | { importFrom: Readable }) {
+  const dumping = 'exportTo' in stream;
+  if (!/^odk_tmp_[a-f0-9]{16}$/.test(user)) throw new Error('Expected a scoped stream identity');
+  const { args, file, settings } = client(db, user, password, schema, dumping);
+  try {
+    const child = spawn(file, args, { cwd: home, env: localEnv(), windowsHide: true, timeout: 3600000,
+      stdio: ['pipe', 'pipe', 'ignore'] });
+    const exit = new Promise<number | null>((resolve, reject) => {
+      child.once('error', reject);
+      child.once('close', resolve);
+    });
+    if (dumping) child.stdin.end();
+    else child.stdout.resume();
+    try {
+      const transfer = 'exportTo' in stream ? pipeline(child.stdout, stream.exportTo) :
+        pipeline(stream.importFrom, child.stdin);
+      const [result] = await Promise.all([exit, transfer]);
+      if (result !== 0) throw new Error('Isolated MySQL stream failed: ' + result);
+    } catch (error) {
+      if (running(child)) child.kill();
+      await exit.catch(() => null);
+      throw error;
+    }
+  } finally { unlinkSync(settings); }
+}
+
+export async function sql(db: Database, user: string, password: string | null, statement: string, schema?: string, dump = false) {
+  const { args, settings, file } = client(db, user, password, schema, dump);
   try {
     return await new Promise<string>((resolve, reject) => {
-      const client = execFile(join(mysql, 'bin', dump ? 'mysqldump.exe' : 'mysql.exe'), args, {
-        cwd: home, env: localEnv(), windowsHide: true, timeout: dump || statement.length > 65536 ? 120_000 : 45_000, maxBuffer: dump ? 32 * 1024 * 1024 : 1024 * 1024
+      const child = execFile(file, args, {
+        cwd: home, env: localEnv(), windowsHide: true, timeout: dump || statement.length > 65536 ? 120_000 : 45_000, maxBuffer: dump ? 32 * 1024 * 1024 : 16 * 1024 * 1024
       }, (error, _stdout, stderr) => {
         if (!error) return resolve(_stdout.replaceAll('\r\n', '\n'));
         const id = /(?:ERROR |error: |Error: )(\d+)/.exec(stderr)?.[1] ??
           (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' ? 'size limit' : dump ? 'export' : 'client');
         reject(new Error('Isolated MySQL command failed / 私有库操作失败: ' + id));
       });
-      client.stdin?.on('error', () => { /* completion is reported by execFile */ });
-      client.stdin?.end(statement + '\n', 'utf8');
+      child.stdin?.on('error', () => { /* completion is reported by execFile */ });
+      child.stdin?.end(statement + '\n', 'utf8');
     });
   } finally {
     if (password) unlinkSync(settings);
@@ -170,8 +206,10 @@ export async function initialize(plan: Plan, onSchema: () => void) {
       GRANT CREATE, ALTER, INDEX, REFERENCES, SELECT, INSERT, UPDATE, DELETE ON onsite_app.* TO 'odk_setup'@'localhost';
       CREATE USER 'odk_app'@'127.0.0.1' IDENTIFIED BY '${app}' REQUIRE SSL;
       GRANT SELECT, INSERT, UPDATE, DELETE ON onsite_app.* TO 'odk_app'@'127.0.0.1';`);
-    const schema = readFileSync(join(application, 'schema.sql'), 'utf8');
-    await sql(db, 'odk_setup', setup, schema, 'onsite_app');
+    if (!plan.databaseTuning) {
+      const schema = readFileSync(join(application, 'schema.sql'), 'utf8');
+      await sql(db, 'odk_setup', setup, schema, 'onsite_app');
+    }
     await sql(db, 'root', admin, "DROP USER 'odk_setup'@'localhost';");
   } finally {
     await shutdown(db, adminPassword);
@@ -182,7 +220,7 @@ export async function initialize(plan: Plan, onSchema: () => void) {
 }
 
 export async function connectPrivateDatabase(plan: Plan, password: string): Promise<Database> {
-  const db = startServer(data, 'run', plan.site.mysqlPort);
+  const db = startServer(data, 'run', plan.site.mysqlPort, plan.databaseTuning);
   try {
     await awaitClient(db, password);
     if (!db.server.pid || !owns(db.server.pid, plan.site.mysqlPort)) {

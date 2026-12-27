@@ -4,7 +4,7 @@ function xml(s: string) {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-export function servicePlan(platform: NodeJS.Platform, site: string, profile: 'node' | 'java', root: string, executable: string) {
+export function servicePlan(platform: NodeJS.Platform, site: string, profile: 'node' | 'java' | 'suite', root: string, executable: string) {
   if (!/^[a-z][a-z0-9-]{0,39}$/.test(site) || /[\x00-\x1f]/.test(root + executable)) throw new Error('Invalid service identity');
   const name = 'ODK-' + profile + '-' + site;
   if (platform === 'win32') {
@@ -16,6 +16,10 @@ export function servicePlan(platform: NodeJS.Platform, site: string, profile: 'n
       '$credential = Get-Credential',
       `$binary = '"${path.replaceAll("'", "''")}" ${name} ${profile}'`,
       `New-Service -Name '${name}' -BinaryPathName $binary -Credential $credential -StartupType Automatic`,
+      ...(profile === 'suite' ? [
+        '# Recovery tab in services.msc: restart after 1 and 2 minutes, then Take No Action.',
+        '# Reset the failure count after one day. Review the service account logon right before starting.'
+      ] : []),
       `Start-Service -Name '${name}'`
     ].join('\n');
   }

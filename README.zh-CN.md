@@ -1,52 +1,41 @@
 # Onsite Deploy Kit · 离线私有部署工具链
 
-[English](README.md) · [下载 v2.0.0](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v2.0.0) · [安装与制包](docs/zh-CN/deployment.md) · [备份与恢复](docs/zh-CN/recovery.md)
+[English](README.md) · [下载 v3.0.0](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v3.0.0) · [组合部署手册](docs/zh-CN/suite.md) · [验签与制包](docs/zh-CN/deployment.md) · [更新记录](CHANGELOG.md)
 
-把应用、运行环境和升级材料提前准备好，带到一台独立主机上完成检查、部署和恢复。现场运行不需要 npm 下载、Docker 或开发电脑持续在线。工具使用 Node.js 24 直接运行 TypeScript。
+在可信构建机准备离线包，把应用、运行库、签名和恢复流程一起交给现场。目标机可以在本机检查资源、启动服务、创建恢复点，并在更新失败时回到已提交的版本。现场无需下载 npm、Maven 或 Python 包。
 
-| 需要做什么 | 交付范围 | 从哪里开始 |
+| 你的目标 | 使用方式 | 交付内容 |
 | --- | --- | --- |
-| 检查一台 Windows 电脑，试用轻量项目 | 中英文报告、Node.js、SQLite、样件流转台 | [下载 Windows x64 工具包](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/download/v2.0.0/onsite-deploy-kit-v2.0.0-windows-tools.zip) |
-| 交付 Java＋Vue＋MySQL 项目 | JAR、静态前端、独立 MySQL 8.4、签名升级、迁移与回切 | [使用获准的本地依赖制包](docs/zh-CN/deployment.md) |
-| 在 Linux 或 macOS 上打包 | Node/SQLite 源码适配、环境检查、原生打包、服务配置模板 | [对应系统上构建](docs/zh-CN/deployment.md)，待实机验收 |
-| 让 iPhone 或 iPad 访问 | 响应式网页，需甲方提供带认证的 HTTPS 入口 | [网络边界](SECURITY.md)，待真机验收 |
+| 先试用部署和恢复 | 下载公开的 `windows-tools.zip` 与两个验签文件 | Windows x64、图形控制台、检测器、Node.js 24、SQLite、虚构样件流转台 |
+| 将 Java 与 Python 一起或分别交付 | 按[组合部署手册](docs/zh-CN/suite.md)在本地构建 `windows-suite` | 导入已有数据、Flyway、SQLite、分块备份、签名升级、协调回滚与打印校样 |
+| 继续使用经典 Java 或独立 Node 项目 | [经典项目手册](docs/zh-CN/deployment.md) | 保留原有命令和项目契约，旧实例使用对应版本的程序与恢复包 |
 
-## 在 Windows 上试用
+## 首次试用
 
-1. 从[发行页](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v2.0.0)取得 `windows-tools.zip` 结尾的文件及其两个校验文件，按[验签说明](docs/zh-CN/deployment.md)核对来源。GitHub 自动生成的源码 ZIP 不含运行环境。
-2. 完整解压到本人可写的本机 NTFS 专用目录，运行 **Verify.cmd**。只做盘点用 **Inspect.cmd**，按样例实际要求检查用 **Node-Plan.cmd**。
-3. 双击 **Node-Deploy.cmd**，核对计划，输入 `Y`。看到 `READY` 后打开同一台电脑上的[样件流转台](http://127.0.0.1:18527/)，登记一条虚构样件并更新状态。
-4. 运行 **Node-Stop.cmd** 停机，再用 **Node-Backup.cmd** 备份、**Node-RestoreCheck.cmd** 核对，最后用 **Node-Start.cmd** 重新启动。SQLite 手动维护要求停机。
+1. 按[验签说明](docs/zh-CN/deployment.md#验签与解压)用独立可信的公钥和工具核验发行包，再解压到专用的本机 NTFS 目录。请勿覆盖旧实例。
+2. 双击 `Verify.cmd` 核验文件，再打开 `Console.cmd`。控制台只监听本机回环地址。保持终端打开，不要分享临时链接。
+3. 在「部署概览」运行「环境检查」，确认计划端口与主机角色。点「一键部署」，完成后打开模拟应用。默认地址为 `http://127.0.0.1:18527/`。
+4. 在样件流转台中创建一条模拟记录，停止应用，在「备份与恢复」创建恢复点并试恢复。Node 实例手动维护前需停机。恢复后重新启动并核对记录。
+5. 在「操作与验收」下载本次记录。关闭控制台会保留应用运行状态。如需释放端口，请先停止应用。
 
-默认只监听本机 IPv4 回环地址，不自动注册服务、开放防火墙或接入现有数据库。同机其他用户也可能访问演示页面，请只使用虚构数据。
+`Inspect.cmd` 会另行生成中文、英文和 JSON 主机报告。完整报告只供内部使用。控制台导出的验收记录只含经过筛选的状态与操作结果。
 
-## 从源码运行
+## 组合项目的交付边界
 
-使用支持原生 TypeScript 和 SQLite 的可信 Node 24。Windows x64 先用本机 .NET Framework 编译器执行 `node tools/build-windows.mjs`。Linux 和 macOS 可用 `sh onsite.sh` 调用相同的命令。
+- 默认只绑定 `127.0.0.1`。使用独立低权限 Windows 账号，保护程序目录和 NTFS 数据目录。域控或必要条件无法确认时，部署会被阻止。
+- 初次部署时创建私有数据目录。升级先暂停写入，试恢复保护点，再在新副本上执行迁移。各组件通过认证的就绪检查后才切换。切换有维护窗口。
+- **回滚程序**保留最新数据，需要上一版兼容当前数据库。**恢复数据**会回到指定时间的副本。请先核对要恢复的时间和编号。
+- 定时备份由运行中的托管进程负责。多份 SQLite 需先合并 WAL。跨账号恢复须在原账号可用时完成接收方登记、定向导出和试恢复。
+- 安装服务、修改 DNS、启用 HTTPS 入口或接通打印机需要单独的现场审批和验收。默认打印设备只生成校样回执。
 
-```sh
+## 从源码开始
+
+```powershell
 node --no-addons src/cli.ts --help
-node --no-addons src/cli.ts inspect --ports 18527 --min-cpu 1 --min-memory 0.5 --min-disk 1
-node --no-addons src/cli.ts node-app plan
-node --no-addons src/cli.ts node-app deploy
-node --no-addons src/cli.ts node-app status
-node --no-addons src/cli.ts node-app stop
+node --no-addons tools/build-windows.mjs
+node --no-addons src/cli.ts console
 ```
 
-## Java 项目如何升级
+源码开发需要 Node.js 24、Windows x64 及 .NET Framework 编译器。Linux 与 macOS 保留检测和 Node 项目的源码路径。iOS 是浏览器访问端。物理断网、跨机器恢复、服务重启、真实设备和业务负载均需另验。
 
-私有完整包提供 Field Desk 工单示例，网页端口为 `18427`，私有 MySQL 端口为 `33427`。示例应用从 1.0.0 升级到 1.1.0，工具链本身是 2.0.0。
-
-```text
-plan → deploy → backup → restore-check
-plan --for upgrade → upgrade → status → rollback
-points → restore-check --point ID → restore --point ID --confirm ID
-```
-
-应用回切保留新版写入的记录和兼容字段。数据恢复另建数据库及附件目录。Java 本地恢复点绑定 Windows 账号。要在另一台电脑恢复，需在原账号仍可用时提前完成[接收端定向导出](docs/zh-CN/recovery.md)。
-
-## 验证到哪一步
-
-Windows x64 已使用两个虚构项目验证本地部署、签名迁移、就绪失败回切、记录和附件恢复。Linux、macOS 已完成部分输入样例和服务模板检查，无人值守重启及真机情况见[验收清单](docs/zh-CN/roadmap.md)。
-
-[技术架构](docs/zh-CN/architecture.md) · [安全与隐私](SECURITY.md) · [第三方组件](THIRD_PARTY.md) · [参与开发](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+[架构](docs/zh-CN/architecture.md) · [经典恢复手册](docs/zh-CN/recovery.md) · [验收范围](docs/zh-CN/roadmap.md) · [安全说明](SECURITY.md) · [第三方组件](THIRD_PARTY.md) · [贡献](CONTRIBUTING.md) · [MIT](LICENSE)

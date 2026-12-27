@@ -30,6 +30,7 @@ export interface Project {
 
 export interface Plan {
   project: Project;
+  databaseTuning?: { bufferMiB: number; connections: number };
   site: Site;
   key: string;
 }
@@ -110,6 +111,7 @@ export function readJson(path: string) {
 }
 
 export function getPlan(): Plan {
+  if (existsSync(join(payload, 'suite.json'))) throw new Error('Use suite commands for this package / 请使用组合部署命令');
   if (!existsSync(join(runtime, 'payload.sha256')) || !existsSync(payload)) {
     throw new Error('Java bundle required. Build the approved stack or run Node-Deploy.cmd / 需要完整 Java 包，也可使用轻量版 Node-Deploy.cmd');
   }

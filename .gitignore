@@ -47,3 +47,14 @@ Thumbs.db
 *.tar
 *.odkx
 /receiver.pub
+/suite.site.json
+/.onsite-console/
+/assembly/
+/suite-inbox/
+/print-device.json
+*.odk3
+*.odkx3
+/suite-tls/
+/gateway/
+__pycache__/
+*.pyc

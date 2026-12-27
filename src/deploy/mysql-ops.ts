@@ -25,8 +25,8 @@ const nonce = () => randomBytes(8).toString('hex');
 const admin = (db: Access, text: string) => sql(db.db, 'root', db.admin, text);
 
 // No restore stream or project SQL is ever interpreted under the admin identity.
-async function scoped<T>(access: Access, name: string, mode: 'export' | 'import' | 'extend',
-                         body: (run: (text: string) => Promise<string>) => Promise<T>) {
+export async function scoped<T>(access: Access, name: string, mode: 'export' | 'import' | 'extend',
+                         body: (run: (text: string) => Promise<string>, user: string, password: string) => Promise<T>) {
   const schema = databaseName(name);
   const user = 'odk_tmp_' + nonce();
   const secret = freshPassword();
@@ -35,7 +35,7 @@ async function scoped<T>(access: Access, name: string, mode: 'export' | 'import'
   await admin(access, `CREATE USER '${user}'@'localhost' IDENTIFIED BY '${secret}';`);
   try {
     await admin(access, `GRANT ${grant} ON ${quoted(schema)}.* TO '${user}'@'localhost';`);
-    return await body(text => sql(access.db, user, secret, text, schema, mode === 'export'));
+    return await body(text => sql(access.db, user, secret, text, schema, mode === 'export'), user, secret);
   } finally {
     await admin(access, `DROP USER '${user}'@'localhost';`);
   }
@@ -66,7 +66,7 @@ export async function checkRevision(access: Access, name: string, revision: numb
   return rows;
 }
 
-async function evidence(access: Access, name: string) {
+export async function evidence(access: Access, name: string, tableLimit = 256) {
   const schema = databaseName(name);
   const scope = `table_schema='${schema}'`;
   const unusual = await admin(access, `SELECT
@@ -79,7 +79,7 @@ async function evidence(access: Access, name: string) {
   const names = (await admin(access, `SELECT TABLE_NAME FROM information_schema.TABLES
     WHERE ${scope} ORDER BY BINARY TABLE_NAME;`)).trim();
   const tables = names.split('\n').map(identifier);
-  if (tables.length > 256) throw new Error('Maximum 256 tables for this profile');
+  if (tables.length > tableLimit) throw new Error('Too many tables for this backup policy');
   const qualified = tables.map(table => quoted(schema) + '.' + quoted(table));
   const counts = await admin(access, qualified.map(t => 'SELECT COUNT(*) FROM ' + t + ';').join('\n'));
   // Reading each table first initializes lazy InnoDB sequence metadata after server startup.

@@ -14,14 +14,14 @@ if (['.onsite', '.onsite-node', 'COMPONENTS.json', 'runtime/payload.sha256'].som
 }
 const compiler = join(process.env.SystemRoot, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe');
 mkdirSync(destination, { recursive: true });
-const names = ['WindowsInventory', 'InstanceHost', 'ServiceHost'];
+const names = ['WindowsInventory', 'InstanceHost', 'ServiceHost', 'PrintHost'];
 const selected = process.argv[2];
 if (selected && !names.includes(selected)) throw new Error('Unknown helper');
 for (const helper of selected ? [selected] : names) {
   execFileSync(compiler, [
     '/noconfig', '/utf8output', '/nologo', '/optimize+', '/warnaserror+', '/platform:x64',
     '/target:exe', '/reference:System.dll', '/reference:System.Core.dll',
-    '/reference:System.ServiceProcess.dll', '/reference:System.Security.dll', '/reference:System.Management.dll', '/reference:System.Web.Extensions.dll',
+    '/reference:System.Drawing.dll', '/reference:System.ServiceProcess.dll', '/reference:System.Security.dll', '/reference:System.Management.dll', '/reference:System.Web.Extensions.dll',
     '/out:' + join(destination, helper + '.exe'), join(root, 'src', 'host', helper + '.cs')
   ], {
     cwd: root, stdio: 'inherit', windowsHide: true,

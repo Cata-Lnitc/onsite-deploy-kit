@@ -2,6 +2,10 @@
 
 # Database migration, scheduled backups and rollback
 
+## 3.0.0 suites
+
+Use the [suite recovery procedure](suite.md) for streamed SQL, authenticated blocks, multiple SQLite files and managed assets. Plan a write pause. Enroll the recovery recipient and check independent fingerprints before the source identity is lost. The classic commands, size limits and file formats below apply only to their original profiles.
+
 ## 2.0.0 runbook
 
 Run these commands in a [verified installation](deployment.md). Prefix Windows commands with `.\runtime\node.exe --no-addons src/cli.ts`. Rehearse with synthetic data first. Agree on acceptable data loss and recovery time before a real change.

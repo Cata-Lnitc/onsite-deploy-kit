@@ -1,52 +1,41 @@
 # Onsite Deploy Kit
 
-[简体中文](README.zh-CN.md) · [Download v2.0.0](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v2.0.0) · [Operator guide](docs/en/deployment.md) · [Recovery](docs/en/recovery.md)
+[简体中文](README.zh-CN.md) · [Download v3.0.0](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v3.0.0) · [Suite operator guide](docs/en/suite.md) · [Verification and builds](docs/en/deployment.md) · [Changelog](CHANGELOG.md)
 
-**Offline application deployment for a single host.** Inspect a machine, preview a change, run a private database, and check a recovery point before switching data. The CLI runs TypeScript directly on Node.js 24 with zero production npm dependencies.
+Prepare a private deployment on a trusted build machine. Bring the application, runtimes and recovery procedures to an offline host. Inspect the host, install a local instance, verify a checkpoint and rehearse an upgrade without fetching packages on site.
 
-| Profile | What you get | Where to start |
+| Goal | Starting point | Contents |
 | --- | --- | --- |
-| **Windows tools** | Bilingual host inventory, Node.js, SQLite and a fictional parcel desk | [Signed Windows x64 download](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/download/v2.0.0/onsite-deploy-kit-v2.0.0-windows-tools.zip) |
-| **Windows Java** | JAR, static Vue files, a private MySQL 8.4 instance, signed updates, migration and rollback | [Build locally with approved inputs](docs/en/deployment.md) |
-| **Linux and macOS** | Node/SQLite source adapter, inventory, native packaging and service templates | [Build on the target platform](docs/en/deployment.md). Native qualification pending |
-| **iPhone and iPad** | Responsive browser client through an operator-managed, authenticated HTTPS gateway | [Networking limits](SECURITY.md). Physical devices pending |
+| Try a complete workflow | Public `windows-tools.zip` and its two signature sidecars | Windows x64 console, bilingual inventory, Node.js 24, SQLite and a fictional parcel desk |
+| Deliver Java, Python or both | Build `windows-suite` locally with the [suite guide](docs/en/suite.md) | Existing-data import, Flyway, multiple SQLite files, chunked recovery, signed updates, coordinated rollback and label proofs |
+| Maintain a classic Java or standalone Node app | [Classic deployment guide](docs/en/deployment.md) | Existing CLI contracts. Keep old installations with their original tools and recovery files |
 
 ## Try the Windows release
 
-1. Download the `windows-tools.zip` archive and both sidecars from the [release page](https://github.com/Cata-Lnitc/onsite-deploy-kit/releases/tag/v2.0.0). Follow the [verification procedure](docs/en/deployment.md) before launching. The GitHub source archive contains source only.
-2. Extract to a private, writable local NTFS directory. Run **Verify.cmd**. Use **Inspect.cmd** for a local report or **Node-Plan.cmd** for the demo's specific resource and port checks.
-3. Double-click **Node-Deploy.cmd**, review the plan, type `Y` and wait for `READY`. Open [Parcel Desk](http://127.0.0.1:18527/) on the same machine. Register a fictional sample and advance its status.
-4. Run **Node-Stop.cmd**, then **Node-Backup.cmd** and **Node-RestoreCheck.cmd**. Use **Node-Start.cmd** to resume. Manual SQLite maintenance requires a stopped instance.
+1. [Verify the ZIP](docs/en/deployment.md#verify-before-execution) using an independently trusted key and verifier. Extract to an empty private NTFS folder. Keep previous installations separate.
+2. Run `Verify.cmd`, then `Console.cmd`. The browser console listens on loopback. Keep the terminal open and the temporary link private. Choose **EN** for English.
+3. On **Overview**, run **Preflight** and check the host role and ports. Choose **Deploy**, then **Open app**. The sample listens at `http://127.0.0.1:18527/` by default.
+4. Add a sample parcel, stop the app and open **Recovery**. Back up and verify a restore. Manual maintenance of the Node example requires a stopped instance. After a restore, start the app and check the parcel.
+5. Download the session record under **Activity**. Closing the console leaves the managed app running. Stop it separately to release its port.
 
-The example listens only on IPv4 loopback. It does not register services, open the firewall or connect to an existing database. Other local users can reach the demo. Use synthetic data on a trusted machine.
+Run `Inspect.cmd` for the full English, Chinese and JSON host reports. Keep them private. The separate acceptance record contains only selected status and operation fields.
+
+## Operating model
+
+- Use a dedicated, unprivileged account and private local folders. Domain controllers and inconclusive critical checks block deployment. Application listeners use loopback.
+- A suite update pauses writers and rehearses a checkpoint. Migrations run on a new copy. The committed pointer changes only after the group passes authenticated readiness checks. Plan a maintenance window.
+- **Roll back** keeps recent writes and requires a compatible previous application. **Restore data** selects a specific historical copy. Check its timestamp and identifier first.
+- Scheduled capture runs while the supervisor is online. Drain SQLite WAL before capture. Arrange a receiver and rehearse encrypted transfers while the original account still works.
+- Service installation, DNS, HTTPS gateways and physical printing need separate on-site approval and acceptance. The default print device only acknowledges proofs.
 
 ## Developer quick start
 
-Use a trusted Node 24 distribution with native TypeScript and SQLite support. On Windows, first build the C# helpers with `node tools/build-windows.mjs` on an x64 machine with the .NET Framework compiler. Linux and macOS use `sh onsite.sh` as a launcher.
-
-```sh
+```powershell
 node --no-addons src/cli.ts --help
-node --no-addons src/cli.ts inspect --ports 18527 --min-cpu 1 --min-memory 0.5 --min-disk 1
-node --no-addons src/cli.ts node-app plan
-node --no-addons src/cli.ts node-app deploy
-node --no-addons src/cli.ts node-app status
-node --no-addons src/cli.ts node-app stop
+node --no-addons tools/build-windows.mjs
+node --no-addons src/cli.ts console
 ```
 
-### Java release lifecycle
+Use Node.js 24 and the Windows x64 .NET Framework compiler for this source workflow. Linux and macOS have source paths for inventory and Node projects. iOS is a browser client. Test physical network isolation, host-to-host recovery, service reboots, devices and business load on their target systems.
 
-A private build adds the Field Desk example at `127.0.0.1:18427` and a separate MySQL listener at `127.0.0.1:33427`. The sample update changes the **application** from 1.0.0 to 1.1.0 while the **toolkit** stays at 2.0.0.
-
-```text
-plan → deploy → backup → restore-check
-plan --for upgrade → upgrade → status → rollback
-points → restore-check --point ID → restore --point ID --confirm ID
-```
-
-A rollback keeps newer rows and compatible schema additions. Restoring data creates a separate database and attachment directory. Local Java recovery uses Windows current-user protection. For an independent receiver, prepare and verify a [recipient-bound export](docs/en/recovery.md) before losing access to the original account.
-
-## Scope and evidence
-
-Windows x64 local exercises covered both fictional apps, a signed schema addition, a failed readiness check, application rollback, database restoration and attachment reconciliation. Linux/macOS parser fixtures and service templates do not establish native service or reboot support. The [qualification matrix](docs/en/roadmap.md) records remaining work.
-
-[Architecture](docs/en/architecture.md) · [Security and privacy](SECURITY.md) · [Third-party components](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+[Architecture](docs/en/architecture.md) · [Classic recovery](docs/en/recovery.md) · [Qualification](docs/en/roadmap.md) · [Security](SECURITY.md) · [Components](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
